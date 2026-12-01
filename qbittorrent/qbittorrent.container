@@ -5,8 +5,6 @@ Description=qBittorrent container
 Image=lscr.io/linuxserver/qbittorrent:latest
 AutoUpdate=registry
 UserNS=keep-id
-Environment=PUID=%U
-Environment=PGID=%G
 Environment=TZ=Etc/UTC
 Environment=WEBUI_PORT=8090
 Environment=TORRENTING_PORT=6881
