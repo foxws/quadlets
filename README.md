@@ -67,6 +67,8 @@ Network=systemd-postgres
 
 ## pods.yml
 
+Every application describes itself in a `pods.yml`, like the one below. To learn more about it, such as setup steps, volumes, routes for the proxy and suspend, see [Application manifest (pods.yml)](https://foxws.nl/pods/manifest) in the Pods documentation.
+
 ```yaml
 version: 1
 name: mariadb
