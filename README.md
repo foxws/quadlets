@@ -1,6 +1,6 @@
 # Quadlets
 
-Services and self-hosted applications as plain [Podman Quadlets](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html). They need Podman 6+ and systemd, and have no placeholders: install them as they are.
+Services and self-hosted applications as plain [Podman Quadlets](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html). They need Podman 6+ and systemd, and have no placeholders: install them as they are. On NixOS they should work as well, as best effort: see [Pods' NixOS setup](https://github.com/foxws/pods/blob/main/docs/installation.md#nixos-best-effort).
 
 Every directory is one application, with a `pods.yml` that describes it: its label, description, author, icon, category, website, source repository and notes. [Pods](https://github.com/foxws/pods) lists these in its catalog. A service has two sources:
 
