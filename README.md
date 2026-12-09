@@ -92,3 +92,11 @@ secrets:
     description: Password of the MariaDB root user
     generate: true
 ```
+
+## Contributing
+
+Contributions are welcome: a new application, a fix, or a better default. Open a pull request with the application's directory, its `pods.yml` and a row in the table above. [AGENTS.md](AGENTS.md) lists the conventions the units follow, and CI checks every `pods.yml` and runs Quadlet's dry run on every directory.
+
+## Your own catalog
+
+You can also keep applications of your own. Fork this repository, or start one with the same layout: a directory per application, with a `pods.yml` next to its units. Then add it in Pods under **Settings**, **Catalog**, next to foxws/quadlets or in its place. Pods lists the applications of every repository there, and a private one works over SSH. See [Catalog](https://foxws.nl/pods/manifest#catalog) in the Pods documentation.
