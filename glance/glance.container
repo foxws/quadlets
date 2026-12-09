@@ -24,7 +24,7 @@ StopTimeout=25
 [Service]
 # Glance won't start without a config, so the first start writes a one-page glance.yml
 # to the directory glance-config.volume binds. Edit it there; Glance reloads it on save.
-ExecStartPre=/usr/bin/mkdir -p %h/.config/glance
+ExecStartPre=/usr/bin/env mkdir -p %h/.config/glance
 ExecStartPre=/bin/sh -c 'test -f %h/.config/glance/glance.yml || printf "%%s\\n" "pages:" "  - name: Home" "    columns:" "      - size: full" "        widgets:" "          - type: calendar" > %h/.config/glance/glance.yml'
 Restart=on-failure
 SuccessExitStatus=143

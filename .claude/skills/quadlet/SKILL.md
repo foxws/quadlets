@@ -110,4 +110,5 @@ A unit missing after `daemon-reload` almost always means the generator rejected 
 - No secret values in tracked files, and every `Secret=` is in `pods.yml`.
 - Every host bind has `Z` (one container) or `z` (shared), never on `%h` itself. `U` only where the container user isn't yours.
 - No `UserNS=` on a container that has `Pod=`.
+- Host commands and host files use paths NixOS has too: `/usr/bin/env CMD` or `/bin/sh`, never `/usr/bin/CMD`, and `/etc/…`, never `/usr/lib/…`.
 - The dry run for the directory succeeds.
