@@ -1,0 +1,18 @@
+# How Pods (https://github.com/foxws/pods) offers and installs this application.
+version: 1
+name: sablier
+label: Sablier
+description: Starts an application on its first visit through the proxy, and stops it when idle
+author: foxws
+icon: i-lucide-moon
+category: Network
+website: https://sablierapp.dev
+repository: https://github.com/sablierapp/sablier
+notes: >-
+  Lets the Pods proxy wake applications that sleep, with a waiting page while they start. It controls your
+  user's systemd units through your user bus, as lpod does, so it runs without SELinux labels and publishes no
+  port: only the proxy reaches it, on its own network. It only starts and stops units whose file has an
+  [X-Sablier] section with Enable=true. A unit it stops must exit cleanly, or systemd marks it failed and
+  Sablier won't start it again: add the application's exit code on SIGTERM to SuccessExitStatus= in a drop-in
+  when it isn't 0 or 143. Needs the Pods proxy image with the Sablier plugin (ghcr.io/foxws/pods-proxy). Rootless
+  hosts only for now.
