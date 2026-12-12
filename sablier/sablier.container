@@ -1,0 +1,39 @@
+[Unit]
+Description=Sablier, which starts units on a visit and stops them when idle
+
+[Container]
+# Pinned, since the Sablier plugin in the Pods proxy image is pinned too. Bump them together.
+Image=docker.io/sablierapp/sablier:1.22.1
+# The systemd provider on the user's own manager, through the user bus. It only starts and stops units whose
+# file has an [X-Sablier] section with Enable=true, such as the drop-in Pods writes for an application that sleeps.
+Exec=start --provider.name=systemd --provider.systemd.user-instance
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus
+Volume=%t/bus:%t/bus
+# Sablier reads each unit's file at its FragmentPath, such as %t/systemd/generator/APP.service. The whole of
+# %t/systemd, because every daemon-reload replaces the generator folder, which a bind of its own would lose.
+Volume=%t/systemd:%t/systemd:ro
+# SELinux doesn't let containers write to the user bus (session_dbusd_tmp_t). Through the bus, Sablier can
+# control the user's units anyway, as lpod does, so this only drops the label, not a boundary that held.
+SecurityLabelDisable=true
+# No PublishPort=: the proxy reaches it on its own network, under the name its Caddy plugin expects.
+Network=sablier.network
+NetworkAlias=sablier
+# The image is built from scratch, without a shell, so the check runs Sablier's own command.
+HealthCmd=["/bin/sablier", "health"]
+HealthStartupCmd=["/bin/sablier", "health"]
+HealthStartupInterval=1s
+HealthStartupTimeout=5s
+HealthInterval=5m
+HealthTimeout=15s
+HealthRetries=3
+Notify=healthy
+StopTimeout=25
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target
