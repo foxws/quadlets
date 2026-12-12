@@ -1,0 +1,19 @@
+# How Pods (https://github.com/foxws/pods) offers and installs this application.
+version: 1
+name: whoami
+label: whoami
+description: Tiny web server that echoes back each request, for testing a setup
+author: francoism90
+icon: i-lucide-flask-conical
+category: Development
+website: https://github.com/traefik/whoami
+repository: https://github.com/traefik/whoami
+notes: >-
+  Keeps no state, so it is safe to install and remove for testing the Pods proxy, ports and networking.
+  Listens on 127.0.0.1:8082. Open / for the request it received, /api for the same as JSON, and /health for
+  a health check.
+
+routes:
+  app:
+    upstream: systemd-whoami:80
+    description: The request echo page
