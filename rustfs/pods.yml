@@ -18,6 +18,14 @@ sources:
     path: development
     description: Keys rustfsadmin/rustfsadmin, listening on 127.0.0.1:9000 and :9001
 
+routes:
+  console:
+    upstream: systemd-rustfs:9001
+    description: The web console
+  api:
+    upstream: systemd-rustfs:9000
+    description: The S3 API, for clients outside the host
+
 secrets:
   rustfs-access-key:
     description: Access key, like AWS_ACCESS_KEY_ID
