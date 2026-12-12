@@ -14,3 +14,8 @@ sources:
   development:
     path: development
     description: SMTP on 127.0.0.1:1025, inbox on 127.0.0.1:8025
+
+routes:
+  inbox:
+    upstream: systemd-mailpit:8025
+    description: The web inbox, which has no login of its own
