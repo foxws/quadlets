@@ -11,7 +11,8 @@ StopTimeout=25
 
 [Service]
 Restart=on-failure
-SuccessExitStatus=143
+# whoami exits with 2 when SIGTERM stops it, and Podman reports a stop by SIGTERM as 143.
+SuccessExitStatus=2 143
 RestartSec=5
 TimeoutStartSec=300
 TimeoutStopSec=30
