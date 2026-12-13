@@ -1,0 +1,23 @@
+[Unit]
+Description=whoami api container in the whoami pod
+
+[Container]
+Image=docker.io/traefik/whoami:latest
+AutoUpdate=registry
+Pod=whoami-pod.pod
+# Containers in a pod share its network, so each needs its own port.
+Environment=WHOAMI_NAME=api
+Environment=WHOAMI_PORT_NUMBER=8080
+# The image is built from scratch, with no shell or HTTP client for a health check.
+StopTimeout=25
+
+[Service]
+Restart=on-failure
+# whoami exits with 2 when SIGTERM stops it, and Podman reports a stop by SIGTERM as 143.
+SuccessExitStatus=2 143
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

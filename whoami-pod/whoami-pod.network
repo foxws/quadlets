@@ -1,0 +1,4 @@
+[Network]
+# Lets the Pods proxy, which joins this network, reach the pod by its name.
+NetworkName=systemd-whoami-pod
+Label=whoami-pod
