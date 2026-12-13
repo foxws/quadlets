@@ -1,0 +1,23 @@
+# How Pods (https://github.com/foxws/pods) offers and installs this application.
+version: 1
+name: whoami-pod
+label: whoami pod
+description: Two tiny echo servers in one pod, for testing pods in a setup
+author: francoism90
+icon: i-lucide-flask-conical
+category: Development
+website: https://github.com/traefik/whoami
+repository: https://github.com/traefik/whoami
+notes: >-
+  Keeps no state, so it is safe to install and remove for testing how Pods, the proxy, suspend and sleeping handle a
+  .pod. The pod runs two whoami containers, web on port 80 and api on port 8080, which share the pod's network.
+  Listens on 127.0.0.1:8083 (web). Open / for the request it received, /api for the same as JSON, and /health for a
+  health check.
+
+routes:
+  app:
+    upstream: whoami-pod:80
+    description: The web container's echo page
+  api:
+    upstream: whoami-pod:8080
+    description: The api container's echo page

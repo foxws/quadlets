@@ -1,0 +1,11 @@
+[Unit]
+Description=whoami pod
+
+[Pod]
+PodName=whoami-pod
+# web listens on 80 and api on 8080, both inside the pod. Only web is published.
+PublishPort=127.0.0.1:8083:80
+Network=whoami-pod.network
+
+[Install]
+WantedBy=default.target
