@@ -15,4 +15,7 @@ notes: >-
   [X-Sablier] section with Enable=true. A unit it stops must exit cleanly, or systemd marks it failed and
   Sablier won't start it again: add the application's exit code on SIGTERM to SuccessExitStatus= in a drop-in
   when it isn't 0 or 143. Needs the Pods proxy image with the Sablier plugin (ghcr.io/foxws/pods-proxy). Rootless
-  hosts only for now.
+  hosts only for now. A warning "inspect after unit change failed" for a unit without [X-Sablier], such as
+  podman-auto-update.service, is harmless: Sablier can't read that unit's file, and it never controls the unit.
+  To quiet it, add Volume=/usr/lib/systemd/user:/usr/lib/systemd/user:ro in a drop-in such as
+  sablier.container.d/units.conf.
