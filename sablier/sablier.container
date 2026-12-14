@@ -11,6 +11,9 @@ Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus
 Volume=%t/bus:%t/bus
 # Sablier reads each unit's file at its FragmentPath, such as %t/systemd/generator/APP.service. The whole of
 # %t/systemd, because every daemon-reload replaces the generator folder, which a bind of its own would lose.
+# Units whose file lies elsewhere, such as podman-auto-update.service in /usr/lib/systemd/user, log an
+# "inspect after unit change failed" warning when they start or stop. Sablier never controls them, so that's
+# harmless. No /usr/lib bind here, since NixOS has none and the container wouldn't start.
 Volume=%t/systemd:%t/systemd:ro
 # SELinux doesn't let containers write to the user bus (session_dbusd_tmp_t). Through the bus, Sablier can
 # control the user's units anyway, as lpod does, so this only drops the label, not a boundary that held.
