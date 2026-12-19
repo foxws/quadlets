@@ -1,0 +1,4 @@
+[Volume]
+# Files of the Nextcloud users.
+VolumeName=nextcloud-data
+Label=nextcloud

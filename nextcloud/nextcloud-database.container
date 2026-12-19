@@ -1,0 +1,27 @@
+[Unit]
+Description=Nextcloud database container
+
+[Container]
+Image=docker.io/library/postgres:18-alpine
+AutoUpdate=registry
+Pod=nextcloud.pod
+EnvironmentFile=nextcloud.env
+Secret=nextcloud-db-password,type=env,target=POSTGRES_PASSWORD
+Volume=nextcloud-database:/var/lib/postgresql:rw,Z,U
+ShmSize=128m
+Notify=healthy
+HealthCmd=pg_isready -U nextcloud -d nextcloud
+HealthInterval=30s
+HealthStartupCmd=pg_isready -U nextcloud -d nextcloud
+HealthStartupInterval=2s
+StopTimeout=25
+
+[Service]
+Restart=on-failure
+SuccessExitStatus=143
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

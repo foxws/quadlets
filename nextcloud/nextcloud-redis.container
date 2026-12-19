@@ -1,0 +1,24 @@
+[Unit]
+Description=Nextcloud redis container
+
+[Container]
+Image=docker.io/valkey/valkey:9
+AutoUpdate=registry
+Pod=nextcloud.pod
+Volume=nextcloud-redis:/data:rw,Z,U
+Notify=healthy
+HealthCmd=valkey-cli ping
+HealthInterval=30s
+HealthStartupCmd=valkey-cli ping
+HealthStartupInterval=1s
+StopTimeout=25
+
+[Service]
+Restart=on-failure
+SuccessExitStatus=143
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

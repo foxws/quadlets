@@ -1,0 +1,10 @@
+[Unit]
+Description=Nextcloud pod
+
+[Pod]
+PodName=nextcloud
+PublishPort=127.0.0.1:8084:80
+Network=nextcloud.network
+
+[Install]
+WantedBy=default.target
