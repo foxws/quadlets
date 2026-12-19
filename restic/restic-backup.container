@@ -1,0 +1,36 @@
+[Unit]
+Description=Restic backup of the volumes mounted under /source
+# Old snapshots are pruned after each backup that succeeds
+OnSuccess=restic-prune.service
+# Retries every 30 minutes, up to 6 times, such as while a remote repository is offline
+StartLimitIntervalSec=4h
+StartLimitBurst=6
+
+[Container]
+Image=docker.io/restic/restic:latest
+# Only its timer runs it, so registry auto-update never sees it running: pull a newer image on each run instead
+Pull=newer
+# Reads the volumes of other containers without relabeling them
+SecurityLabelDisable=true
+HostName=restic
+# Drop-ins mount the volumes to back up under /source, such as Volume=memos-data:/source/memos:ro
+Tmpfs=/source
+Volume=restic-cache.volume:/root/.cache/restic:rw,z
+Volume=restic-repository.volume:/repository:rw,z
+Secret=restic-password,type=env,target=RESTIC_PASSWORD
+Environment=RESTIC_REPOSITORY=/repository
+Entrypoint=/bin/sh
+# Creates the repository on the first run, only when restic says there is none (exit code 10),
+# so a remote repository that can't be reached is never created again
+Exec=-c "restic cat config > /dev/null; status=$$?; if [ $$status -eq 10 ]; then restic init || exit 1; elif [ $$status -ne 0 ]; then exit $$status; fi; exec restic --retry-lock 1h backup --tag pods /source"
+StopTimeout=55
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/env mkdir -p %h/Backups/restic
+Restart=on-failure
+RestartSec=30min
+TimeoutStartSec=6h
+TimeoutStopSec=60
+
+# No [Install]: restic-backup.timer, which Pods writes from pods.yml, starts it, never the boot.

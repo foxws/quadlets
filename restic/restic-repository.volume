@@ -1,0 +1,7 @@
+[Volume]
+# The repository, bound from the host and relabeled (z) for the three restic containers. Point Device= at it.
+VolumeName=restic-repository
+Label=restic
+Type=none
+Options=bind
+Device=%h/Backups/restic

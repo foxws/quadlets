@@ -19,7 +19,7 @@ Every directory is one application, with a `pods.yml` that describes it: its lab
 | typesense | production, development | 8108 |
 | rustfs | production, development | 9000, console 9001 |
 | mailpit | development | SMTP 1025, inbox 8025 |
-| jellyfin, immich, nextcloud, vaultwarden, memos, syncthing, adguardhome, homarr, glance, glances, whoami, whoami-pod, qbittorrent, sabnzbd, sablier | the directory itself | see their `pods.yml` |
+| jellyfin, immich, nextcloud, vaultwarden, memos, syncthing, adguardhome, homarr, glance, glances, whoami, whoami-pod, qbittorrent, sabnzbd, sablier, restic | the directory itself | see their `pods.yml` |
 
 The homelab applications come from [francoism90/dotfiles](https://github.com/francoism90/dotfiles). Some bind a directory of your home folder, such as `~/Media` for Jellyfin, through a `.volume` with `Type=none`. Make sure the directory exists, or point the volume somewhere else with a drop-in (see below).
 
@@ -64,6 +64,59 @@ Join the service's network and use its name as the host:
 Network=systemd-postgres
 # DB_HOST=postgres, DB_PORT=5432
 ```
+
+## Backups with restic
+
+`restic` backs up volumes into an encrypted, deduplicated [restic](https://restic.net) repository, in `~/Backups/restic` by default. Pods writes its timers: a backup every night, followed by a prune that keeps 7 daily, 4 weekly and 12 monthly snapshots tagged `pods`, and a check once a month. The repository password is the `restic-password` secret. Save it outside this host, since without it the backups can't be read:
+
+```bash
+podman secret inspect --showsecret --format '{{.SecretData}}' restic-password
+```
+
+A drop-in names what to back up. Mount each volume read-only under `/source`, and stop the applications whose databases change while they run. `ExecStopPost=` starts them again, even when the backup fails:
+
+```ini
+# ~/.config/containers/systemd/restic/restic-backup.container.d/apps.local.conf
+[Container]
+Volume=vaultwarden-data:/source/vaultwarden:ro
+Volume=memos-data:/source/memos:ro
+
+[Service]
+ExecStartPre=/usr/bin/env systemctl --user stop vaultwarden.service memos.service
+ExecStopPost=/usr/bin/env systemctl --user start vaultwarden.service memos.service
+```
+
+For a database, back up a dump rather than its files. Write the dump into a volume you mount under `/source`:
+
+```ini
+[Service]
+ExecStartPre=/usr/bin/env podman exec -u postgres systemd-nextcloud-database pg_dump -U nextcloud -d nextcloud -Fc -f /var/lib/postgresql/nextcloud.dump
+```
+
+To keep the repository somewhere else, such as a NAS over SFTP, set it once for the backup, prune and check in `restic-.container.d/`, which applies to every `restic-*.container`. Create the secrets first (`podman secret create restic-ssh-key ~/restic_key`, and `ssh-keyscan -t ed25519 nas.example.com | podman secret create restic-known-hosts -`). Its name sorts before `apps.local.conf`, so the check that the NAS is reachable runs before anything is stopped, and a run that fails retries every 30 minutes, up to 6 times:
+
+```ini
+# ~/.config/containers/systemd/restic/restic-.container.d/00-remote.local.conf
+[Container]
+Environment=RESTIC_REPOSITORY=sftp:restic@nas.example.com:/backup/restic
+Secret=restic-ssh-key,type=mount,target=/root/.ssh/id_ed25519,mode=0600
+Secret=restic-known-hosts,type=mount,target=/root/.ssh/known_hosts,mode=0644
+
+[Service]
+ExecStartPre=/usr/bin/env bash -c 'exec 3<>/dev/tcp/nas.example.com/22'
+```
+
+To restore, stop the application, then restore into its volume with `--delete`, so files that weren't in the snapshot are removed:
+
+```bash
+systemctl --user stop memos.service
+podman run --rm -it --secret restic-password,type=env,target=RESTIC_PASSWORD -e RESTIC_REPOSITORY=/repository \
+    -v ~/Backups/restic:/repository:z -v memos-data:/target docker.io/restic/restic \
+    restore latest:/source/memos --tag pods --target /target --delete
+systemctl --user start memos.service
+```
+
+With another repository, pass its `-e RESTIC_REPOSITORY=…` and `--secret` options instead of the `/repository` mount. `snapshots`, `ls latest` and `check` work the same way. Test a restore once after setting this up: a backup you have never restored from isn't proven to work.
 
 ## pods.yml
 

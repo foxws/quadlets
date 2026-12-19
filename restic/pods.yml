@@ -1,0 +1,43 @@
+# How Pods (https://github.com/foxws/pods) offers and installs this application.
+version: 1
+name: restic
+label: Restic
+description: Encrypted, deduplicated backups of your volumes on a schedule
+author: foxws
+icon: i-lucide-archive
+category: Backups
+website: https://restic.net
+repository: https://github.com/restic/restic
+notes: >-
+  Backs up every night into ~/Backups/restic, keeps 7 daily, 4 weekly and 12 monthly snapshots, and checks the
+  repository monthly. Save the restic-password secret outside this host: without it, the backups can't be read.
+  Nothing is backed up until a drop-in such as restic-backup.container.d/apps.local.conf mounts volumes under
+  /source (Volume=memos-data:/source/memos:ro). To copy a database that changes while it runs, stop its
+  application in the same drop-in with ExecStartPre=/usr/bin/env systemctl --user stop memos.service, and start
+  it again with ExecStopPost=/usr/bin/env systemctl --user start memos.service. For SFTP or S3, set
+  Environment=RESTIC_REPOSITORY= in restic-.container.d/00-remote.local.conf. Restoring and remote
+  repositories are explained in the README of github.com/foxws/quadlets.
+
+secrets:
+  restic-password:
+    description: Password of the restic repository
+    generate: true
+
+volumes:
+  restic-repository:
+    label: Repository
+    description: Where the encrypted backups are kept
+
+timers:
+  backup:
+    description: Backs up the volumes mounted under /source, then prunes old snapshots
+    container: restic-backup
+    on_calendar: daily
+    persistent: true
+    randomized_delay_sec: 30min
+  check:
+    description: Checks the repository and reads 5% of its data
+    container: restic-check
+    on_calendar: monthly
+    persistent: true
+    randomized_delay_sec: 1h
