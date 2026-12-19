@@ -36,6 +36,8 @@ after_install:
     inputs:
       hostname:
         option: --value
+
+after_update:
   missing-indices:
     label: Add missing database indices
     container: nextcloud-app
