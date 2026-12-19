@@ -11,7 +11,7 @@ repository: https://github.com/nextcloud/server
 notes: >-
   Installs itself on the first start, which takes a few minutes, with the admin user admin and the password of
   nextcloud-admin-password (changing that secret later has no effect; change the password in Nextcloud).
-  Files are kept in the nextcloud-data volume. Listens on 127.0.0.1:8083. To reach it on a hostname, run the
+  Files are kept in the nextcloud-data volume. Listens on 127.0.0.1:8084. To reach it on a hostname, run the
   Trust a hostname step. Browser uploads stop at 512 MB: to raise that, set Environment=PHP_UPLOAD_LIMIT=4G
   (and APACHE_BODY_LIMIT=0 beyond 1 GB) in a drop-in such as nextcloud-app.container.d/upload.conf.
 

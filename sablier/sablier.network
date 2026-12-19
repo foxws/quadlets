@@ -1,0 +1,4 @@
+[Network]
+# The Pods proxy joins this network to reach Sablier as sablier:10000. Nothing else should.
+NetworkName=systemd-sablier
+Label=sablier
