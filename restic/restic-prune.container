@@ -1,0 +1,27 @@
+[Unit]
+Description=Restic retention and prune of the backups
+StartLimitIntervalSec=4h
+StartLimitBurst=6
+
+[Container]
+Image=docker.io/restic/restic:latest
+Pull=newer
+HostName=restic
+Volume=restic-cache.volume:/root/.cache/restic:rw,z
+Volume=restic-repository.volume:/repository:rw,z
+Secret=restic-password,type=env,target=RESTIC_PASSWORD
+Environment=RESTIC_REPOSITORY=/repository
+# Only snapshots tagged pods, so snapshots made another way keep their own retention.
+# To keep more, set another Exec= in a drop-in.
+Exec=--retry-lock 1h forget --tag pods --group-by host,tags --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+StopTimeout=55
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/env mkdir -p %h/Backups/restic
+Restart=on-failure
+RestartSec=30min
+TimeoutStartSec=2h
+TimeoutStopSec=60
+
+# No [Install]: restic-backup.service starts it after each backup that succeeds.

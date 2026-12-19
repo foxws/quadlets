@@ -1,0 +1,4 @@
+[Volume]
+# restic's local cache of the repository's metadata, shared by the backup, prune and check
+VolumeName=restic-cache
+Label=restic

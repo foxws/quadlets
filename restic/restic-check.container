@@ -1,0 +1,26 @@
+[Unit]
+Description=Restic check of the repository, reading part of its data
+StartLimitIntervalSec=4h
+StartLimitBurst=6
+
+[Container]
+Image=docker.io/restic/restic:latest
+Pull=newer
+HostName=restic
+Volume=restic-cache.volume:/root/.cache/restic:rw,z
+Volume=restic-repository.volume:/repository:rw,z
+Secret=restic-password,type=env,target=RESTIC_PASSWORD
+Environment=RESTIC_REPOSITORY=/repository
+# Also reads 5% of the data, which catches disk errors where the repository is stored
+Exec=--retry-lock 1h check --read-data-subset=5%%
+StopTimeout=55
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/env mkdir -p %h/Backups/restic
+Restart=on-failure
+RestartSec=30min
+TimeoutStartSec=6h
+TimeoutStopSec=60
+
+# No [Install]: restic-check.timer, which Pods writes from pods.yml, starts it.
