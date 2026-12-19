@@ -1,0 +1,26 @@
+[Unit]
+Description=Nextcloud background jobs container
+Requires=nextcloud-app.service
+After=nextcloud-app.service
+
+[Container]
+Image=docker.io/library/nextcloud:stable-apache
+AutoUpdate=registry
+Pod=nextcloud.pod
+# Runs cron.php as www-data every 5 minutes.
+Entrypoint=/cron.sh
+# The image's config files read REDIS_HOST and TRUSTED_PROXIES at runtime.
+EnvironmentFile=nextcloud.env
+Volume=nextcloud-html:/var/www/html:rw,z
+Volume=nextcloud-data.volume:/var/www/html/data:rw,z
+StopTimeout=25
+
+[Service]
+Restart=on-failure
+SuccessExitStatus=143
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target
