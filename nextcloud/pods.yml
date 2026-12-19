@@ -36,3 +36,13 @@ after_install:
     inputs:
       hostname:
         option: --value
+  missing-indices:
+    label: Add missing database indices
+    container: nextcloud-app
+    user: www-data
+    command: php occ db:add-missing-indices
+  repair:
+    label: Run the expensive repair steps
+    container: nextcloud-app
+    user: www-data
+    command: php occ maintenance:repair --include-expensive
